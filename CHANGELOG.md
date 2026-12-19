@@ -3,6 +3,10 @@
 Every version is a full snapshot in `versions/index-vX.Y.html` (and a git commit).
 **Roll back:** copy the snapshot over `index.html`, re-upload to GitHub.
 
+## v3.12 — 2026-12-19
+- **Quieter step rows.** Step times drop the word "min" (just "3:20"), and the voice-note
+  replay button is only the play icon, without the length of the note.
+
 ## v3.11 — 2026-12-19
 - **Step times are shown in minutes.** The number next to each step (and its slider) is now
   its time, like "3:20 min", and it updates while you slide. The pie keeps its percentages.

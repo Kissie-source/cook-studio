@@ -100,7 +100,7 @@ textarea{min-height:88px; resize:vertical; line-height:1.55}
 #stSteps:not(.split-open) .sharewrap{justify-content:flex-end}
 #stSteps .pct{color:var(--muted)}
 #splitBtn{margin-bottom:6px}
-.pct{width:36px; text-align:right; font:500 12px var(--mono)}
+.pct{min-width:68px; text-align:right; white-space:nowrap; font:500 12px var(--mono)}
 .mini:disabled{opacity:.3}
 .icon-btn{width:40px; height:40px; border:1px solid var(--line-2); border-radius:50%; background:rgba(255,255,255,.6); font-size:17px; cursor:pointer}
 .total-lock{text-align:center; font:600 11px var(--ui); letter-spacing:2px; text-transform:uppercase; margin:6px 0 0; padding:9px; background:var(--accent-soft); color:var(--accent); border-radius:999px}
@@ -750,7 +750,7 @@ function renderSteps(){
     <span class="cdot" style="background:${PIE[i%PIE.length]}"></span>
     <input class="nm" value="${s.name.replace(/"/g,'&quot;')}" onchange="cur.steps[${i}].name=this.value;saveSessions();">
     ${notesFor(s.id).map(n=>`<button class="mini play" data-t="${fmt(n.sec)}" title="listen to your note for this step" onclick="playNote('${n.id}',this)">${ic('play',1)}${fmt(n.sec)}</button>`).join('')}
-    <div class="sharewrap"><span class="pct">${s.sec>0?pct+'%':'–'}</span><input type="range" min="1" max="99" step="1" value="${pct}" oninput="slideShare(${i},this.value)" onchange="renderStudio()">
+    <div class="sharewrap"><span class="pct">${s.sec>0?fmt(s.sec)+' min':'–'}</span><input type="range" min="1" max="99" step="1" value="${pct}" oninput="slideShare(${i},this.value)" onchange="renderStudio()">
     ${cur.steps.length>1?`<button class="mini red" onclick="rmStep(${i})">${ic('x',1)}</button>`:''}</div>
     </div>`;}).join('');
   $('stSteps').classList.toggle('split-open',splitOpen);
@@ -791,7 +791,7 @@ function slideShare(i,pct){
   sec=Math.min(Math.max(m,sec),hi);
   cur.steps[i].sec=sec;redistribute(i,cur.total-sec);
   saveSessions();renderPie();
-  [...$('stSteps').querySelectorAll('.pct')].forEach((el,k)=>{const st=cur.steps[k];if(st&&st.sec>0)el.textContent=Math.round(st.sec/cur.total*100)+'%';});
+  [...$('stSteps').querySelectorAll('.pct')].forEach((el,k)=>{const st=cur.steps[k];if(st&&st.sec>0)el.textContent=fmt(st.sec)+' min';});
   
 }
 function redistribute(exceptIdx,targetOthers){

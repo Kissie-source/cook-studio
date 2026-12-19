@@ -3,6 +3,14 @@
 Every version is a full snapshot in `versions/index-vX.Y.html` (and a git commit).
 **Roll back:** copy the snapshot over `index.html`, re-upload to GitHub.
 
+## v3.14 — 2026-12-19
+- **No more removing a step by accident.** The x only shows after tapping **edit steps**
+  (formerly "adjust time split"), together with the sliders. Outside editing, each step is
+  one calm line: grip, name, play, time.
+- **Undo.** Removing a step shows "Chop removed · Undo" for 8 seconds. Undo restores the
+  step, its place and all times exactly; after a double tap it can be pressed twice. Moving
+  a slider, reordering or adding a step ends it.
+
 ## v3.13 — 2026-12-19
 - **Removed the explanation under the ingredient buttons.** The paragraph about "fill it in"
   and the API key is gone; the app still explains the key if it ever has to ask for one.

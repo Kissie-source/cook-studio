@@ -97,7 +97,14 @@ textarea{min-height:88px; resize:vertical; line-height:1.55}
 .sharewrap{display:flex; align-items:center; gap:8px; width:100%; margin-top:2px}
 .sharewrap input[type=range]{flex:1; accent-color:var(--accent); height:4px}
 #stSteps:not(.split-open) .sharewrap input[type=range]{display:none}
-#stSteps:not(.split-open) .sharewrap{justify-content:flex-end}
+#stSteps:not(.split-open) .sharewrap .mini.red{display:none}
+#stSteps:not(.split-open) .sharewrap{width:auto; margin-top:0}
+/* undo bar after removing a step */
+#undoBar{position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); max-width:488px; margin:0 auto; z-index:15; display:none;
+  align-items:center; justify-content:space-between; gap:12px; padding:8px 8px 8px 20px; border-radius:999px; background:var(--charcoal); color:#FAF6F0; font:500 14px var(--ui); box-shadow:0 8px 24px rgba(20,33,61,.28)}
+#undoBar.show{display:flex}
+#undoText{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#undoBar button{flex:none; min-height:44px; padding:0 20px; border:0; border-radius:999px; background:var(--accent); color:var(--ink); font:600 14px var(--ui); cursor:pointer}
 #stSteps .pct{color:var(--muted)}
 #splitBtn{margin-bottom:6px}
 .pct{min-width:44px; text-align:right; white-space:nowrap; font:500 12px var(--mono)}
@@ -347,6 +354,7 @@ Reset</textarea>
   </div>
 </section>
 </main>
+<div id="undoBar" role="status"><span id="undoText"></span><button onclick="undoRemove()">Undo</button></div>
 
 
 <div id="lightbox">
@@ -432,7 +440,7 @@ const $=id=>document.getElementById(id);
 function setTheme(c){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;}
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const parseTm=v=>{const m=v.split(':');return m.length===2?(+m[0])*60+(+m[1]||0):(+v||0);};
-function showTab(t){['cook','sessions','studio'].forEach(x=>{$('tab-'+x).style.display=x===t?'':'none';$('nav-'+x).classList.toggle('on',x===t);});if(t==='sessions')renderSessions();}
+function showTab(t){if(t!=='studio')clearUndo();['cook','sessions','studio'].forEach(x=>{$('tab-'+x).style.display=x===t?'':'none';$('nav-'+x).classList.toggle('on',x===t);});if(t==='sessions')renderSessions();}
 
 /* ---------- cook mode ---------- */
 let round='RUSHED', live=null;
@@ -709,7 +717,7 @@ function delSession(id){
 
 /* ---------- studio ---------- */
 let cur=null;
-function openStudio(id){cur=sessions.find(s=>s.id===id);if(!cur)return;splitOpen=false;
+function openStudio(id){cur=sessions.find(s=>s.id===id);if(!cur)return;splitOpen=false;clearUndo();
   if(!cur.cast)cur.cast={pic:null,soul:'',aromatics:''};
   /* migrate older sessions: steps get ids, notes/photos point at ids instead of positions */
   cur.steps.forEach((s,i)=>{if(!s.id)s.id='s'+cur.id+'_'+i;});
@@ -750,13 +758,13 @@ function renderSteps(){
     <input class="nm" value="${s.name.replace(/"/g,'&quot;')}" onchange="cur.steps[${i}].name=this.value;saveSessions();">
     ${notesFor(s.id).map(n=>`<button class="mini play" aria-label="listen to your note for this step" title="listen to your note for this step" onclick="playNote('${n.id}',this)">${ic('play',1)}</button>`).join('')}
     <div class="sharewrap"><span class="pct">${s.sec>0?fmt(s.sec):'–'}</span><input type="range" min="1" max="99" step="1" value="${pct}" oninput="slideShare(${i},this.value)" onchange="renderStudio()">
-    ${cur.steps.length>1?`<button class="mini red" onclick="rmStep(${i})">${ic('x',1)}</button>`:''}</div>
+    ${cur.steps.length>1?`<button class="mini red" aria-label="remove this step" title="remove this step" onclick="rmStep(${i})">${ic('x',1)}</button>`:''}</div>
     </div>`;}).join('');
   $('stSteps').classList.toggle('split-open',splitOpen);
-  $('splitBtn').innerHTML=splitOpen?ic('check')+'done adjusting':ic('pencil')+'adjust time split';
+  $('splitBtn').innerHTML=splitOpen?ic('check')+'done editing':ic('pencil')+'edit steps';
   paintIcons($('stSteps'));paintIcons($('splitBtn'));
 }
-/* the share sliders stay folded away unless asked for, so the chart isn't moved by accident */
+/* the share sliders and remove buttons stay folded away unless asked for, so nothing changes by accident */
 var splitOpen=false;
 function toggleSplit(){splitOpen=!splitOpen;renderSteps();}
 /* drag-to-reorder steps — same pointer-event approach as the carousel list */
@@ -778,7 +786,7 @@ function stepDragEnd(){
   stepDrag.row.classList.remove('dragging');stepDrag=null;
   const order=[...$('stSteps').children].map(r=>+r.dataset.i);
   if(order.every((v,k)=>v===k)){renderSteps();return;}
-  cur.steps=order.map(k=>cur.steps[k]);
+  clearUndo();cur.steps=order.map(k=>cur.steps[k]);
   saveSessions();renderStudio();
 }
 /* smallest slice a step may hold — 5s normally, less on very short cooks */
@@ -788,7 +796,7 @@ function slideShare(i,pct){
   const m=minSec(),hi=cur.total-m*(n-1);if(hi<m)return;
   let sec=Math.round(cur.total*pct/100);
   sec=Math.min(Math.max(m,sec),hi);
-  cur.steps[i].sec=sec;redistribute(i,cur.total-sec);
+  clearUndo();cur.steps[i].sec=sec;redistribute(i,cur.total-sec);
   saveSessions();renderPie();
   [...$('stSteps').querySelectorAll('.pct')].forEach((el,k)=>{const st=cur.steps[k];if(st&&st.sec>0)el.textContent=fmt(st.sec);});
   
@@ -801,12 +809,28 @@ function redistribute(exceptIdx,targetOthers){
 }
 function addStep(){
   const name=prompt('Step name (its time is taken from the other steps — total stays locked):');if(!name)return;
+  clearUndo();
   const take=Math.max(10,Math.round(cur.total*0.1));
   cur.steps.push({id:'s'+Date.now(),name,sec:take,icon:''});
   redistribute(cur.steps.length-1,cur.total-take);
   saveSessions();renderStudio();
 }
+/* undo for removed steps — a stack, because a double tap can remove two. Any other change to the split ends it. */
+var undoStack=[],undoTimer=null;
+function clearUndo(){undoStack=[];clearTimeout(undoTimer);$('undoBar').classList.remove('show');}
+function showUndo(){
+  if(!undoStack.length){clearUndo();return;}
+  $('undoText').textContent=(undoStack[undoStack.length-1].name||'Step')+' removed';
+  $('undoBar').classList.add('show');clearTimeout(undoTimer);undoTimer=setTimeout(clearUndo,8000);
+}
+function undoRemove(){
+  const u=undoStack.pop();if(!u)return;
+  const names={};cur.steps.forEach(s=>{names[s.id]=s.name;}); /* keep renames made in the meantime */
+  cur.steps=u.steps.map(s=>({...s,name:names[s.id]??s.name}));
+  saveSessions();renderStudio();showUndo();
+}
 function rmStep(i){
+  undoStack.push({name:cur.steps[i].name,steps:cur.steps.map(s=>({...s}))});showUndo();
   cur.steps.splice(i,1);
   redistribute(-1,cur.total);
   saveSessions();renderStudio();

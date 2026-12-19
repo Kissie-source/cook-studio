@@ -3,6 +3,10 @@
 Every version is a full snapshot in `versions/index-vX.Y.html` (and a git commit).
 **Roll back:** copy the snapshot over `index.html`, re-upload to GitHub.
 
+## v3.13 — 2026-12-19
+- **Removed the explanation under the ingredient buttons.** The paragraph about "fill it in"
+  and the API key is gone; the app still explains the key if it ever has to ask for one.
+
 ## v3.12 — 2026-12-19
 - **Quieter step rows.** Step times drop the word "min" (just "3:20"), and the voice-note
   replay button is only the play icon, without the length of the note.

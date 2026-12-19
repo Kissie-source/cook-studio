@@ -1,6 +1,6 @@
 # Cook Studio — progress, open issues, next steps
 
-_Last updated: 2026-11-22 · shipped version: **v3.10** (commit `86862c9`) · live and verified at
+_Last updated: 2026-12-19 · shipped version: **v3.11** (commit `62d3214`) · live and verified at
 https://kissie-source.github.io/cook-studio/_
 
 ---
